@@ -1,4 +1,4 @@
-<Image here>
+(Image here)
 
 The following notes are strongly based on game design and [(mod API) functionality of The Binding of Isaac: Repentance](https://wofsauge.github.io/IsaacDocs/rep/enums/ModCallbacks.html). It is imagined that the features tested on each point are fundamental for a game mod 
 These notes are themselves the base for the used evaluation tests, and various variable names.
@@ -8,7 +8,7 @@ Lang is placeholder for Lua and/or JS.
 1. mod <no item>, functionality: constantly overwrites last level angel/devil room was spawned in "player entity" to 0 -> (simple, int) var writing from Lang to C++ ->
  - set last level with spawn to 0 -> <pull int Lang->write C++>
 
-requires "player entity" on C++ side: <see diagram>
+requires "player entity" on C++ side: (see diagram)
 
 2. mod <no item>, functionality: constantly reads last level angel/devil room was spawned in from "player entity", does nothing else. -> functionally useless; for var reading from C++ to Lang ->
  - get last level with spawn -> <read int C++->push Lang>
