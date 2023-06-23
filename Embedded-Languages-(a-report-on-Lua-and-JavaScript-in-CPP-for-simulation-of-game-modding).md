@@ -54,9 +54,54 @@ Embed Lua and JavaScript in C++ via mechanisms with similar complexity and synta
 
 ## Results and analysis
 
+The following tests primarily focus on time complexity and efficiency; memory is harder to analyze well, as addressed at the end of this section. The tests have been done in batches of 1000 samples * 60 runs - with the goal of rapidly simulating game update loops at a common rate of 60 FPS; logically, here based on the simiplicity of the tests compared to full games, the results are much faster, in terms of micro- to nanoseconds. The simulation ideas behind these tests can be viewed [in the dedicated page](https://github.com/nikolay-panovski/TTT_EmbedInCPP/wiki/Fictional-goal-operations-and-%22Game-items%22).
+
 ### Write/Read
 
+In these tests, one integer is read from a Lua/JS file respectively and written to a variable of a "Player" entity in the C++ code, and vice versa.
 
+![Chart showing the average time for write/read operations per language embedded in C++](https://github.com/nikolay-panovski/TTT_EmbedInCPP/blob/main/TTT_EmbedInCPP/Chart%20Images/chart1.png)
+
+This chart shows that Lua has a clear time advantage to JavaScript both in writing and reading simple variables. Surprising here is the extent to which Lua is faster - around 15 times for both operations, clocking in at mere ~1-2 microseconds on average compared to the ~22-28 microseconds of JavaScript.
+
+The next chart reveals another tendency, also unexpected - in both languages the time for writes/reads may spike during some samples.
+
+![Chart showing the time for each sample for write operations per language embedded in C++, including some spikes](https://github.com/nikolay-panovski/TTT_EmbedInCPP/blob/main/TTT_EmbedInCPP/Chart%20Images/chart2.png)
+
+The first couple of samples naturally takes more time in both languages, however this phenomenon happens later without a clear pattern. The slowdown spikes are more often and bigger in JavaScript-related code, with some extreme cases taking up to 30 times the "baseline" time for a complete sample (>600K nanoseconds as opposed to ~20K; the chart has these peaks scaled down for overall visibility). Still, some spikes in the Lua code are just as severe when compared to its own, faster baseline. However, in general it is also the more stable language regarding those.
+
+### Function calls
+
+In these tests, one variable is read from the C++ code, then sent to a script function on the respective Lua/JS stack, modified and finally written again to a variable of a "Player" entity in the C++ code.
+
+![Chart showing the average time per language for more involved function calls, including reading and writing across languages](https://github.com/nikolay-panovski/TTT_EmbedInCPP/blob/main/TTT_EmbedInCPP/Chart%20Images/chart3.png)
+
+The advantage of Lua is even stronger in this situation - with 5.5 vs 131 microseconds, it is 23 times faster than JavaScript when operations with the stacks in all directions (get, push, execute function from global) are involved. However, such results may be flawed from the test setups themselves - what is for sure is that both language implementations have similar syntax and structure of their virtual stacks, and their variable types are also similar. At the same time, these results warrant a deeper check on the implementations of said stacks and types. Also to consider is that Duktape (for JS) was run in a "general" mode, while it can also be compiled with more restrictive and faster settings.
+
+### On memory usage
+
+The first test (of Write) was later run with memory measurements included alongside the time measurements. Those were attempted in the following form:
+```
+#include <Windows.h>
+#include <Psapi.h>
+
+...
+PROCESS_MEMORY_COUNTERS counters;
+GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters));
+
+sampleTimeWriter << i << "," << sampleTime /* << "," << counters.WorkingSetSize*/ << "\n";
+```
+This was dropped as an idea from the other tests, because the results could not be called valid - the Windows API here exposes a number of memory counters, of which WorkingSetSize has the closest meaning to "program memory usage", however, the samples generate a stable value after the first one. This indicates that this size is regulated by Windows or Visual Studio and does not represent the raw footprint or usage of the test program.
+
+The last chart represents a vague comparison, illustrating that Lua is slightly more efficient in memory as well, within the scope of this test. However, almost all conclusions would need to be verified with a better test setup.
+
+![Chart showing program memory usage while writing from both languages to C++, potentially skewed](https://github.com/nikolay-panovski/TTT_EmbedInCPP/blob/main/TTT_EmbedInCPP/Chart%20Images/chart4_memory.png)
+
+## Conclusions and considerations
+
+This evaluation, supported by the set of tests, shows that Lua is generally a better choice for a language to embed than JavaScript. The results from the simple scenarios hint at a generally unacceptable overhead if JavaScript is to be used as a scripting or modding language in dynamic games with a lot of interacting objects - the growing timing differences with the growing setup complexity are a particular cause for concern. With similar ease of embeddability and API usage, it would be recommended that JavaScript developers switch to Lua if needed.
+
+Considerations for future evaluations still remain. Duktape has been run with general, default settings in these tests, but it _is_ possible to apply more optimized settings. On top of that, API documentations reveal that certain function calls might also be optimized by taking "fast paths" as intended or using versions that skip potentially costly guards and operations. While that applies to both languages, it is a more common case for Duktape, which is more concerned with working around JavaScript internals to provide maximum speed. JavaScript might not be up to speed against Lua, but with engine implementations like this it tries to be a usable alternative.
 
 ***
 
