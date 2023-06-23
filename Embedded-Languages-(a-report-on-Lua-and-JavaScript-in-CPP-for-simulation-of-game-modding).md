@@ -1,6 +1,3 @@
-_<Image here?>_
-
-
 ## Introduction
 
 This report aims to explore the concept of embedding programming languages with focus on the usage for game modding. An evaluation is presented in the form of comparing the time and memory performance of Lua and JavaScript when embedded in C++ and tested with simple operations, such as writing variables to host code and modifying ("game") objects. Following are explanations of the core concepts, for context. The evaluation procedure can be found [afterwards](#evaluation-of-embedded-languages).
@@ -36,9 +33,20 @@ For embedding JavaScript, I have chosen to use Duktape, since its structure and 
 
 Other languages could be in consideration here, for example Python, with similar arguments for embeddability and syntax, however such examples are themselves commonly used and explored. Meanwhile, the arguments for _and against_ JavaScript make it an interesting study case in this context.
 
+The base wrappers to run minimal code tests in both languages in my case look like the following pseudo-code:
+```
+context = embedded_lang_init_context();
+parse_script_from_file(context, filename);    // optionally wrap that in error checking code
+push_global_object_to_stack();
+RunTestMethodWithMeasurements();    // <-- my entry point for varying content of tests, distinct name convention compared to the libraries used
+                                    // in here operations will mainly involve the respective stack
+pop_global_object_from_stack();
+embedded_lang_close_context(context);
+```
+
 **What scenarios to test?**
 
-a
+Game mods may use exposed API functions for example to directly modify in-game variables or to modify/insert new game items. A minimal approach to simulating these for the evaluations here would include testing: _writing variables_ from script files to C++ code, _reading_ from C++ code to the embedded stack, and _function calls_ in script files to take, transform and give back some input (game stats).
 
 ### Evaluation Proposal
 
@@ -46,7 +54,9 @@ Embed Lua and JavaScript in C++ via mechanisms with similar complexity and synta
 
 ## Results and analysis
 
-a
+### Write/Read
+
+
 
 ***
 
