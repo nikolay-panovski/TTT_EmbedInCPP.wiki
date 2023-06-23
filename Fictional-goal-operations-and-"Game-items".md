@@ -1,4 +1,4 @@
-(Image here)
+![Diagram of the flow between CPP and embedded languages across my tests](https://github.com/nikolay-panovski/TTT_EmbedInCPP/blob/main/TTT_EmbedInCPP/Chart%20Images/flow_diagram.png)
 
 The following notes are strongly based on game design and [(mod API) functionality of The Binding of Isaac: Repentance](https://wofsauge.github.io/IsaacDocs/rep/enums/ModCallbacks.html). It is imagined that the features tested on each point are fundamental for a game mod 
 These notes are themselves the base for the used evaluation tests, and various variable names.
